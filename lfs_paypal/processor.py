@@ -3,7 +3,7 @@ import uuid
 from decimal import Decimal, ROUND_HALF_UP
 
 
-from django.shortcuts import redirect, render
+from django.shortcuts import redirect
 from django.urls import reverse
 
 import requests
@@ -37,10 +37,7 @@ class PayPalProcessor(PaymentMethodProcessor):
         # Get access token
         access_token = get_paypal_auth_token()
         if not access_token:
-            return render(
-                self.request,
-                "lfs_paypal/payment_error.html",
-            )
+            return redirect("paypal:payment_error")
 
         temp_order_id = str(uuid.uuid4())
 
@@ -112,7 +109,4 @@ class PayPalProcessor(PaymentMethodProcessor):
 
         # Order creation failed
         logger.error(f"PayPal order creation failed: {response.text}")
-        return render(
-            self.request,
-            "lfs_paypal/payment_error.html",
-        )
+        return redirect("paypal:payment_error")

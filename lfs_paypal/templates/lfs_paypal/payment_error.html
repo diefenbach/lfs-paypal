@@ -1,7 +1,11 @@
 {% extends "lfs/base.html" %}
+{# A plain page for every theme; lfs-theme brings its own styled one. #}
 
 {% block content %}
-    <h1>Es ist ein Fehler aufgetreten</h1>
-    <p>Bei der Verarbeitung Ihrer Zahlung ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut.</p>
-    <p><a href="{% url 'lfs_checkout' %}" class="btn">Zurück zur Kasse</a></p>
+    <h1>Die Zahlung hat nicht geklappt</h1>
+    <p>
+        Ihre Zahlung mit PayPal konnte nicht abgeschlossen werden. Ihre Bestellung ist noch nicht abgeschickt, Ihr
+        Warenkorb bleibt erhalten.
+    </p>
+    {% include "lfs_paypal/back_to_checkout.html" %}
 {% endblock %}

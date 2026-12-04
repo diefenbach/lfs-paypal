@@ -1,7 +1,11 @@
 {% extends "lfs/base.html" %}
+{# A plain page for every theme; lfs-theme brings its own styled one. #}
 
 {% block content %}
     <h1>Zahlung abgebrochen</h1>
-    <p>Sie haben die Zahlung abgebrochen. Wenn Sie weitere Fragen haben, wenden Sie sich bitte an uns.</p>
-    <p><a href="{% url 'lfs_checkout' %}" class="btn">Zurück zur Kasse</a></p>
+    <p>
+        Sie haben die Zahlung bei PayPal abgebrochen. Ihre Bestellung ist noch nicht abgeschickt, Ihr Warenkorb bleibt
+        erhalten.
+    </p>
+    {% include "lfs_paypal/back_to_checkout.html" %}
 {% endblock %}
