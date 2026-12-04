@@ -19,7 +19,11 @@ def paypal_answers(mocker, token_status: int = 200, order_status: int = 201) -> 
 
     def post(url: str, **kwargs):
         if url.endswith("/v1/oauth2/token"):
-            return mocker.Mock(status_code=token_status, text="{}", json=lambda: {"access_token": "token"})
+            return mocker.Mock(
+                status_code=token_status,
+                text="{}",
+                json=lambda: {"access_token": "token"},
+            )
         return mocker.Mock(status_code=order_status, text="{}", json=lambda: {})
 
     mocker.patch("requests.post", side_effect=post)
@@ -29,8 +33,13 @@ def paypal_answers(mocker, token_status: int = 200, order_status: int = 201) -> 
 def paypal_client(client: Client) -> Client:
     """A customer with a product in the cart and PayPal as the payment method, on the check and pay step."""
     call_command("lfs_init")
-    product = Product.objects.create(name="Board", slug="board", sku="B1", price=37.88, active=True)
-    client.post(reverse("lfs_add_to_cart"), {"product_id": product.id, "quantity": 1, "action": "add-to-cart"})
+    product = Product.objects.create(
+        name="Board", slug="board", sku="B1", price=37.88, active=True
+    )
+    client.post(
+        reverse("lfs_add_to_cart"),
+        {"product_id": product.id, "quantity": 1, "action": "add-to-cart"},
+    )
     client.get(reverse("lfs_checkout_addresses"))
     customer = Customer.objects.get(session=client.session.session_key)
     customer.selected_payment_method = PaymentMethod.objects.create(
@@ -47,10 +56,14 @@ def paypal_client(client: Client) -> Client:
         (200, 422),  # PayPal refuses the order
     ],
 )
-def test_a_failed_start_of_the_payment_redirects_to_the_error_page(paypal_client, mocker, token_status, order_status):
+def test_a_failed_start_of_the_payment_redirects_to_the_error_page(
+    paypal_client, mocker, token_status, order_status
+):
     paypal_answers(mocker, token_status, order_status)
 
-    response = paypal_client.post(reverse("lfs_checkout_check_and_pay"), {"confirm_toc": "on"})
+    response = paypal_client.post(
+        reverse("lfs_checkout_check_and_pay"), {"confirm_toc": "on"}
+    )
 
     assert response.status_code == 302
     assert response["Location"] == reverse("paypal:payment_error")
@@ -64,7 +77,9 @@ def test_an_unknown_payment_on_the_way_back_redirects_to_the_error_page(paypal_c
 
 
 def test_a_failed_capture_redirects_to_the_error_page(paypal_client, mocker):
-    PayPalPayment.objects.create(temp_order_id="t", payment_id="PAY-1", amount=37.88, currency="EUR")
+    PayPalPayment.objects.create(
+        temp_order_id="t", payment_id="PAY-1", amount=37.88, currency="EUR"
+    )
     paypal_answers(mocker, order_status=422)
 
     response = paypal_client.get(reverse("paypal:capture_payment") + "?token=PAY-1")

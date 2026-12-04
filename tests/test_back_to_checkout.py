@@ -25,11 +25,16 @@ def test_leads_back_to_check_and_pay(shop_client, url):
     """It used to open the one page checkout, which django-lfs has removed."""
     response = shop_client.get(url)
 
-    assert f'href="{reverse("lfs_checkout_check_and_pay")}"' in response.content.decode()
+    assert (
+        f'href="{reverse("lfs_checkout_check_and_pay")}"' in response.content.decode()
+    )
 
 
 @pytest.mark.parametrize("url", PAGES)
 def test_offers_another_payment_method(shop_client, url):
     response = shop_client.get(url)
 
-    assert f'href="{reverse("lfs_checkout_payment_and_shipping")}"' in response.content.decode()
+    assert (
+        f'href="{reverse("lfs_checkout_payment_and_shipping")}"'
+        in response.content.decode()
+    )
