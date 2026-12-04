@@ -1,7 +1,7 @@
 import json
 import logging
 
-from django.http import HttpResponse
+from django.http import HttpRequest, HttpResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.views.decorators.csrf import csrf_exempt
@@ -33,14 +33,12 @@ def capture_payment(request):
         paypal_payment = PayPalPayment.objects.get(payment_id=token)
     except PayPalPayment.DoesNotExist:
         logger.error(f"Payment not found for token: {token}")
-        return render(request, "lfs_paypal/payment_error.html", {"error": "Payment not found."})
+        return redirect("paypal:payment_error")
 
     # Get access token
     access_token = get_paypal_auth_token()
     if not access_token:
-        return render(
-            request, "lfs_paypal/payment_error.html", {"error": "Could not authenticate with PayPal. Please try again."}
-        )
+        return redirect("paypal:payment_error")
 
     # Capture payment using v2 API
     headers = {
@@ -83,7 +81,16 @@ def capture_payment(request):
     paypal_payment.add_entry(PayPalPaymentEntry.FAILED)
 
     logger.error(f"PayPal payment capture failed: {response.text}")
-    return render(request, "lfs_paypal/payment_error.html", {"error": "Payment failed. Please try again."})
+    return redirect("paypal:payment_error")
+
+
+def payment_error(request: HttpRequest) -> HttpResponse:
+    """Show that the PayPal payment failed.
+
+    The processor and ``capture_payment`` redirect here instead of rendering the page themselves, so reloading it does
+    not send the payment again. What went wrong is in the log only.
+    """
+    return render(request, "lfs_paypal/payment_error.html")
 
 
 def payment_cancelled(request):

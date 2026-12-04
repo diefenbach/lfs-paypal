@@ -10,7 +10,7 @@ pytestmark = pytest.mark.django_db
 
 PAGES = [
     reverse("paypal:payment_cancelled"),
-    reverse("paypal:capture_payment") + "?token=unknown",  # shows the error page
+    reverse("paypal:payment_error"),
 ]
 
 
