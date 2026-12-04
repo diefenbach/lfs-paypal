@@ -1,0 +1,16 @@
+HISTORY
+=======
+
+2.1.0 (2026-12-04)
+==================
+
+Added
+
+* An error page for a failed PayPal payment at ``payment-error/`` (``paypal:payment_error``). Errors while creating
+  or capturing the PayPal order redirect there instead of being rendered as the answer to check and pay or the capture.
+
+Changed
+
+* After a cancelled or failed payment, "back to the checkout" leads to check and pay of the checkout in steps
+  (``lfs_checkout_check_and_pay``) instead of the old one page checkout, with a second link to another payment
+  method. The add-on's own pages are plain; a theme brings styled ones in ``templates/lfs_paypal/`` (lfs-theme 1.2 does).
