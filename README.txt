@@ -47,3 +47,9 @@ How it works
 8. The payment is then captured by sending a POST request to `PAYPAL_ORDER_CAPTURE_API`
 9. If the response status is "COMPLETED", an order is created in the LFS system, associated with the PayPal payment, and the user is redirected to the thank you page
 10. After successful payment capture, PayPal sends a webhook event to the URL configured in the PayPal Developer Dashboard.
+
+Tests
+#####
+
+The tests run with a shop's settings, e.g. from lfs-dev, in this folder:
+``PYTHONPATH=.:<lfs-dev> DJANGO_SETTINGS_MODULE=project.settings <lfs-dev>/.venv/bin/python -m pytest tests``.
